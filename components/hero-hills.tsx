@@ -2,29 +2,28 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { hero } from '@/data/site'
-import { FLAG_SHEET, flagDay, ridges, screenY, sheetZ } from '@/lib/hills'
+import { FLAG_AT, FLAG_SHEET, heightOn, ridges, screenY, sheetZ } from '@/lib/hills'
 import { prefersStill } from '@/lib/motion'
 import type { HillsScene } from '@/lib/scenes/hills'
-import type { Training } from '@/lib/training'
-import { toggleTheme, useTheme } from '@/lib/use-theme'
+import { setTheme, toggleTheme, useTheme } from '@/lib/use-theme'
 
-const date = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+const lines = ridges(120)
+/** Height on the screen of something this far up the flagpole. */
+const onPole = (up: number) => screenY(heightOn(lines[FLAG_SHEET], FLAG_AT) + up, sheetZ(FLAG_SHEET))
 
 /** The same hills, flat. They're in the page from the start, and stay if WebGL doesn't come. */
-function FlatHills({ days }: { days: Training['days'] }) {
-  const at = flagDay(days)
-  const x = (at / (days.length - 1)) * 1000
-  const foot = ridges(days, 1)[FLAG_SHEET][at + 1][1]
-  const y = (up: number) => (screenY(foot + up, sheetZ(FLAG_SHEET)) * 1000).toFixed(0)
+function FlatHills() {
+  const x = FLAG_AT * 1000
+  const y = (up: number) => (onPole(up) * 1000).toFixed(0)
   return (
     <svg className="hills-flat" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-      {ridges(days, 1).map((line, s) => (
+      {lines.map((line, s) => (
         <Fragment key={s}>
-          <polygon className={`sheet-${s}`} points={`0,1000 ${line.map(([x, y]) => `${(Math.min(1, Math.max(0, x)) * 1000).toFixed(0)},${(screenY(y, sheetZ(s)) * 1000).toFixed(0)}`).join(' ')} 1000,1000`} />
+          <polygon className={`sheet-${s}`} points={`-200,1000 ${line.map(([x, y]) => `${(x * 1000).toFixed(0)},${(screenY(y, sheetZ(s)) * 1000).toFixed(0)}`).join(' ')} 1200,1000`} />
           {s === FLAG_SHEET && (
             <>
-              <line className="flat-pole" x1={x.toFixed(0)} x2={x.toFixed(0)} y1={y(1.6)} y2={y(-0.1)} />
-              <polygon className="flat-flag" points={`${x.toFixed(0)},${y(1.6)} ${(x + 34).toFixed(0)},${y(1.3)} ${x.toFixed(0)},${y(1)}`} />
+              <line className="flat-pole" x1={x} x2={x} y1={y(1.6)} y2={y(-0.1)} />
+              <polygon className="flat-flag" points={`${x},${y(1.6)} ${x + 34},${y(1.3)} ${x},${y(1)}`} />
             </>
           )}
         </Fragment>
@@ -33,35 +32,34 @@ function FlatHills({ days }: { days: Training['days'] }) {
   )
 }
 
-export function HeroHills({ training }: { training: Training }) {
-  const { days, live } = training
+/** The sun is on the ridge here. Past it the page turns to night, or back to day. */
+const RIDGE = 0.25
+
+export function HeroHills() {
   const theme = useTheme()
   const canvas = useRef<HTMLCanvasElement>(null)
   const flag = useRef<HTMLAnchorElement>(null)
   const sun = useRef<HTMLButtonElement>(null)
   const scene = useRef<HillsScene | null>(null)
+  const pull = useRef<{ from: number; offset: number; moon: boolean; moved: boolean; night: number } | null>(null)
+  const pulledNow = useRef(false)
   const [ready, setReady] = useState(false)
-  const [day, setDay] = useState<number | null>(null)
+  const [pulled, setPulled] = useState(false)
 
   useEffect(() => {
     let gone = false
     const hillside = canvas.current!.closest('section')!
     const onScroll = () => scene.current?.scroll(window.scrollY / hillside.clientHeight)
     const onMove = (e: PointerEvent) => {
+      if (pull.current) return
       const box = hillside.getBoundingClientRect()
-      const x = (e.clientX - box.left) / box.width
-      const y = (e.clientY - box.top) / box.height
-      scene.current?.point(x, y)
-      setDay(Math.round(Math.min(1, Math.max(0, x)) * (days.length - 1)))
+      scene.current?.point((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height)
     }
-    const onLeave = () => {
-      scene.current?.point(null)
-      setDay(null)
-    }
+    const onLeave = () => scene.current?.point(null)
     import('@/lib/scenes/hills')
       .then(({ createHills }) => {
         if (gone || !canvas.current) return
-        scene.current = createHills(canvas.current, days, {
+        scene.current = createHills(canvas.current, {
           theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
           still: prefersStill(),
           onFrame: (at) => {
@@ -69,6 +67,7 @@ export function HeroHills({ training }: { training: Training }) {
             flag.current?.style.setProperty('top', `${at.flag[1] * 100}%`)
             sun.current?.style.setProperty('left', `${at.sun[0] * 100}%`)
             sun.current?.style.setProperty('top', `${at.sun[1] * 100}%`)
+            hillside.style.backgroundColor = at.sky
           },
         })
         onScroll()
@@ -84,44 +83,81 @@ export function HeroHills({ training }: { training: Training }) {
       hillside.removeEventListener('pointermove', onMove)
       hillside.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('scroll', onScroll)
+      hillside.style.backgroundColor = ''
       scene.current?.dispose()
       scene.current = null
     }
-  }, [days])
+  }, [])
 
   useEffect(() => scene.current?.setTheme(theme), [theme])
 
-  const flagIndex = flagDay(days)
-  const chosen = day === null ? null : days[day]
+  const onDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    pulledNow.current = false
+    if (!scene.current || e.button !== 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pull.current = { from: e.clientY, offset: e.clientY - (box.top + box.height / 2), moon: theme === 'dark', moved: false, night: theme === 'dark' ? 1 : 0 }
+  }
+  const onDrag = (e: React.PointerEvent) => {
+    const p = pull.current
+    if (!p || !scene.current) return
+    if (!p.moved) {
+      if (Math.abs(e.clientY - p.from) < 5) return
+      p.moved = true
+      setPulled(true)
+      scene.current.grab()
+    }
+    const box = canvas.current!.getBoundingClientRect()
+    p.night = scene.current.pull((e.clientY - p.offset - box.top) / box.height)
+    // The words change with the sky. It's still dark when the moon goes, so then they wait.
+    if (!p.moon) setTheme(p.night > RIDGE ? 'dark' : 'light')
+  }
+  const onUp = () => {
+    const p = pull.current
+    pull.current = null
+    if (!p?.moved) return
+    pulledNow.current = true
+    if (p.moon && p.night < 1 - RIDGE) setTheme('light')
+    scene.current?.release()
+  }
+  const onClick = () => {
+    // The browser sends a click after a pull too. That one has been dealt with.
+    if (pulledNow.current) {
+      pulledNow.current = false
+      return
+    }
+    toggleTheme()
+    setPulled(true)
+  }
+
+  const hint = theme === 'dark' ? hero.hint.moon : hero.hint.sun
   return (
     <>
-      <div className="hills" data-ready={ready}>
-        <FlatHills days={days} />
+      <div className="hills" data-ready={ready} data-pulled={pulled}>
+        <FlatHills />
         <canvas ref={canvas} aria-hidden="true" />
-      <button ref={sun} type="button" className="sun" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Let the sun up' : 'Let the sun down'} suppressHydrationWarning />
-      <a
-        ref={flag}
-        href="#lab"
-        className="flag"
-        style={{ left: `${(flagIndex / (days.length - 1)) * 100}%`, top: `${screenY(ridges(days, 1)[FLAG_SHEET][flagIndex + 1][1] + 1.7, sheetZ(FLAG_SHEET)) * 100}%` }}
-      >
-        <b>{hero.flag.name}</b>
-        <span>{hero.flag.note}</span>
-      </a>
+        <button
+          ref={sun}
+          type="button"
+          className="sun"
+          onPointerDown={onDown}
+          onPointerMove={onDrag}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onClick={onClick}
+          aria-label={hint}
+          suppressHydrationWarning
+        >
+          <span aria-hidden="true">{hint}</span>
+        </button>
+        <a ref={flag} href="#lab" className="flag" style={{ left: `${FLAG_AT * 100}%`, top: `${onPole(1.7) * 100}%` }}>
+          <b>{hero.flag.name}</b>
+          <span>{hero.flag.note}</span>
+        </a>
       </div>
-      <p className="hills-note">
-        {chosen ? (
-          <>
-            {date(chosen[0])}: fitness {Math.round(chosen[1])}, 7-day load {Math.round(chosen[2])}
-          </>
-        ) : (
-          <>
-            {live ? `These hills are my last ${days.length} days of training` : `These hills are ${days.length} days of my training, up to ${date(days[days.length - 1][0])}`}, from{' '}
-            <a href="https://coach.milemarkerlabs.com/mangesh">Coach</a>.
-          </>
-        )}
+      <p className="hills-note" aria-hidden="true">
+        {hint}
       </p>
     </>
   )
 }
-

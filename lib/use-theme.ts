@@ -11,8 +11,10 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener)
 }
 
-export function toggleTheme() {
-  const next = read() === 'dark' ? 'light' : 'dark'
+export const toggleTheme = () => setTheme(read() === 'dark' ? 'light' : 'dark')
+
+export function setTheme(next: Theme) {
+  if (next === read()) return
   document.documentElement.dataset.theme = next
   try {
     localStorage.setItem('theme', next)

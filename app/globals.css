@@ -200,7 +200,14 @@ button {
   overflow: hidden;
   background: var(--sky);
   color: var(--on-sky);
-  transition: background-color 900ms ease;
+  transition:
+    background-color 900ms ease,
+    color 350ms ease;
+}
+
+/* Once the hills are drawn, they set the sky themselves, frame by frame. */
+.hero:has(.hills[data-ready='true']) {
+  transition: color 350ms ease;
 }
 
 /* The sky is the section's own colour, so the picture can begin below the top of it. */
@@ -288,6 +295,30 @@ button {
   translate: -50% -50%;
   left: 91%;
   top: 10%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sun:active {
+  cursor: grabbing;
+}
+
+/* Says what the sun can do, until someone has done it. */
+.sun span {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  translate: -50%;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+.hills[data-pulled='true'] ~ .hills-note,
+.hills[data-pulled='true'] .sun span,
+.hills:not([data-ready='true']) .sun span {
+  opacity: 0;
 }
 
 .hills:not([data-ready='true']) .sun {
@@ -323,12 +354,14 @@ button {
   bottom: clamp(0.9rem, 2.6svh, 1.6rem);
   color: #ffeade;
   font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transition: opacity 400ms ease;
 }
 
-.hills-note a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (min-width: 56.25rem) {
+  .hills-note {
+    display: none;
+  }
 }
 
 .flat-pole {
@@ -372,16 +405,14 @@ button {
   margin-left: calc(var(--gutter) * -0.6);
 }
 
-.work-model canvas,
-.pass canvas {
+.work-model canvas {
   width: 100%;
   height: 100%;
   opacity: 0;
   transition: opacity 600ms ease;
 }
 
-.work-model[data-state='ready'] canvas,
-.pass[data-state='ready'] canvas {
+.work-model[data-state='ready'] canvas {
   opacity: 1;
 }
 
@@ -500,209 +531,360 @@ button {
 /* -------------------------------------------------------------------------------------- lab */
 
 .lab {
+  position: relative;
+  display: grid;
   background: var(--lab);
   color: #fff;
-  padding-top: clamp(4.5rem, 12vh, 8rem);
   transition: background-color 700ms ease;
 }
 
-.lab-head {
+.lab-stage,
+.lab-steps {
+  grid-area: 1 / 1;
+}
+
+/* The land stays put while the stops go by in front of it. */
+.lab-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+.lab-stage canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.lab[data-state='ready'] .lab-stage canvas {
+  opacity: 1;
+}
+
+/* The land comes up out of the blue, so the words on the left have a quiet ground. */
+@media (min-width: 56.25rem) {
+  .lab-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--lab) 6%, color-mix(in srgb, var(--lab) 88%, transparent) 35%, transparent 58%);
+    pointer-events: none;
+  }
+}
+
+.lab-labels b {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -100%;
+  opacity: 0;
+  padding: 0.15rem 0.7rem 0.25rem;
+  background: #fff;
+  color: #13237e;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.lab-steps {
+  position: relative;
+  pointer-events: none;
+}
+
+.lab-step {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 1.5rem clamp(2rem, 5vw, 6rem);
-  align-items: end;
+  align-items: center;
+  min-height: 125svh;
 }
 
-.lab-head .mark {
-  grid-column: 1 / -1;
+.lab-step > div {
+  width: min(100%, 31rem);
+}
+
+.lab-step > div > * {
+  pointer-events: auto;
+}
+
+.lab-intro {
+  min-height: 100svh;
+}
+
+.lab-intro > div {
+  width: min(100%, 40rem);
+}
+
+.lab .mark {
   width: clamp(5.5rem, 9vw, 8.5rem);
+  margin-bottom: 1.5rem;
 }
 
-.lab-head h2 {
-  font-size: clamp(3rem, 1rem + 7.4vw, 8rem);
+.lab h2 {
+  font-size: clamp(3rem, min(1rem + 6vw, 15svh), 7.25rem);
   line-height: 0.92;
 }
 
-.lab-head .btn {
-  margin-top: 1.75rem;
+.lab h3 {
+  font-size: clamp(2.75rem, min(1.5rem + 3.4vw, 10svh), 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+/* The top of this product's milestone. */
+article.lab-step h3::before {
+  content: '';
+  display: block;
+  width: 3.25rem;
+  height: 1.625rem;
+  margin-bottom: 0.9rem;
+  border-radius: 1.625rem 1.625rem 0 0;
+  background: var(--cap);
+}
+
+.lab .lede {
+  margin-top: 1rem;
+}
+
+.lab-intro .lede {
+  max-width: 25em;
+}
+
+.lab-step p:not(.lede) {
+  margin-top: 1rem;
+  color: var(--lab-soft);
+}
+
+.lab .btn {
+  margin-top: 1.5rem;
   --btn: #fff;
   --on-btn: #1d38b4;
   --btn-under: #0f1f73;
 }
 
-.lab-body {
+.lab .screen {
+  margin-top: 1.5rem;
+  --edge: #0f1f73;
+  --lean: 7deg;
+}
+
+/* ---------------------------------------------------------------------------- pages on card */
+
+.screen {
+  perspective: 1400px;
+}
+
+.screen-face {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  container-type: size;
+  overflow: clip;
+  overflow-clip-margin: 0px;
+  background: var(--edge);
+  border-radius: 4px;
+  transform: rotateY(calc(var(--lean, 0deg) + var(--px, 0) * 12deg)) rotateX(calc(var(--py, 0) * -9deg));
+  /* Cut through a thick sheet, then the shadow it throws. */
+  box-shadow:
+    1px 1px 0 var(--edge),
+    2px 2px 0 var(--edge),
+    3px 3px 0 var(--edge),
+    4px 4px 0 var(--edge),
+    5px 5px 0 var(--edge),
+    6px 6px 0 var(--edge),
+    7px 7px 0 var(--edge),
+    8px 8px 0 var(--edge),
+    1.5rem 2rem 3rem rgb(20 5 25 / 0.28);
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.screen:hover {
+  --lean: 0deg;
+}
+
+.screen img {
+  width: 100%;
+  height: auto;
+  transform: translateY(calc(var(--pan, 0) * (100cqh - 100%)));
+  will-change: transform;
+}
+
+/* -------------------------------------------------------------------------------- projects */
+
+.ridge {
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  width: 100%;
+  height: clamp(2.5rem, 6.5vw, 7rem);
+  fill: var(--card);
+  filter: drop-shadow(0 -5px 7px rgb(52 18 47 / 0.2));
+  /* Keeps the shadow above the sheet, off its face. */
+  clip-path: inset(-2rem 0 0);
+}
+
+.projects h2 {
+  padding-top: clamp(4.5rem, 12vh, 8rem);
+  padding-bottom: clamp(5rem, 13vw, 14rem);
+}
+
+.project {
+  --card: #f6ab8f;
+  --on-card: #34122f;
+  --edge: #34122f;
+  /* Each stops a little lower than the last, so the ridges behind it still show. */
+  --stop: calc(clamp(2rem, 5.5vw, 6rem) + var(--i) * clamp(0.75rem, 1.9vw, 2.25rem));
+  position: sticky;
+  top: var(--stop);
+  min-height: calc(100svh - var(--stop));
+  margin-bottom: 55svh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  gap: clamp(2rem, 4vw, 5rem);
   align-items: center;
-  margin-top: clamp(3rem, 9vh, 6rem);
+  background: var(--card);
+  color: var(--on-card);
+  transition:
+    background-color 700ms ease,
+    color 700ms ease;
 }
 
-.products {
+.project:last-child {
+  margin-bottom: 0;
+  min-height: calc(100svh - var(--stop) + 30svh);
+  align-items: start;
+}
+
+.project-1 {
+  --card: #e9806f;
+}
+
+.project-2 {
+  --card: #b3415f;
+  --on-card: #fff3ec;
+}
+
+.project-3 {
+  --card: #80294f;
+  --on-card: #fff3ec;
+}
+
+[data-theme='dark'] .project {
+  --card: #4b4690;
+  --on-card: #fbeee6;
+  --edge: #0d0620;
+}
+
+[data-theme='dark'] .project-1 {
+  --card: #3d3480;
+}
+
+[data-theme='dark'] .project-2 {
+  --card: #31256a;
+}
+
+[data-theme='dark'] .project-3 {
+  --card: #271a52;
+}
+
+.project-body {
   display: grid;
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: center;
+  padding-block: clamp(1rem, 3svh, 2.5rem) clamp(2rem, 6svh, 4rem);
 }
 
-.products h3 {
-  font-size: clamp(2rem, 1.6rem + 1.5vw, 2.875rem);
-  margin-bottom: 0.6rem;
+.project h3 {
+  font-size: clamp(3rem, min(1rem + 5.4vw, 14svh), 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
 }
 
-.products h3 a {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-decoration-color: rgb(255 255 255 / 0.4);
-  text-underline-offset: 0.16em;
+.project .lede {
+  margin-top: 1.1rem;
+  max-width: 24em;
 }
 
-.products h3 a:hover {
-  text-decoration-color: #fff;
-}
-
-.products article p + p {
-  margin-top: 0.6rem;
-}
-
-.products .what {
-  font-size: 1.375rem;
+.project blockquote {
+  margin-top: 1.4rem;
+  font-family: var(--font-display), serif;
+  font-size: clamp(1.1875rem, 1.1rem + 0.3vw, 1.375rem);
   line-height: 1.35;
 }
 
-.products article p:not(.what),
-.built {
-  color: var(--lab-soft);
+.project cite {
+  font: 400 1.0625rem/1.6 var(--font-sans), sans-serif;
 }
 
-.pass {
-  margin-right: calc(var(--gutter) * -1);
-}
-
-.pass canvas {
-  height: clamp(24rem, 46vw, 42rem);
-}
-
-.pass[data-state='failed'] canvas {
-  display: none;
-}
-
-.pass figcaption {
-  text-align: center;
-  color: var(--lab-soft);
-  max-width: 32em;
-  margin-inline: auto;
-}
-
-.photo {
-  position: relative;
-  margin-top: clamp(4rem, 11vh, 7rem);
-}
-
-.photo img {
-  width: 100%;
-  height: clamp(24rem, 56vw, 48rem);
-  object-fit: cover;
-  object-position: 50% 42%;
-}
-
-.photo figcaption {
-  position: absolute;
-  inset: auto 0 clamp(1rem, 3vh, 2rem);
-  text-shadow: 0 1px 12px rgb(30 35 70 / 0.5);
-}
-
-/* ------------------------------------------------------------------------ projects and skills */
-
-.projects {
-  padding-top: clamp(4.5rem, 12vh, 8rem);
-}
-
-.projects ul {
-  margin-top: clamp(2rem, 6vh, 4rem);
-  border-bottom: 1px solid var(--line);
-}
-
-.projects li {
-  display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 4.5rem);
-  align-items: center;
-  padding-block: clamp(1.5rem, 4vh, 2.5rem);
-  border-top: 1px solid var(--line);
-}
-
-.projects img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: 50% 0;
-}
-
-.projects li p {
-  max-width: 34em;
-}
-
-.projects h3 {
-  margin-bottom: 0.5rem;
-}
-
-.projects blockquote {
-  margin-top: 0.9rem;
-  font-family: var(--font-display), serif;
-  font-size: 1.25rem;
-  line-height: 1.4;
-}
-
-.projects cite {
-  font: 400 1.0625rem/1.5 var(--font-sans), sans-serif;
-  color: var(--soft);
-}
-
-.projects .meta {
+.project-links {
   display: flex;
-  gap: 1.5rem;
-  margin-top: 0.9rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.5rem;
+  margin-top: 1.75rem;
 }
 
-.projects .meta span {
-  color: var(--soft);
-  font-variant-numeric: lining-nums;
-}
-
-.projects .meta a {
+.project-links .link {
   font-weight: 700;
 }
 
+.project-links span {
+  font-variant-numeric: lining-nums;
+}
+
+.project .btn {
+  --btn: var(--on-card);
+  --on-btn: var(--card);
+  --btn-under: color-mix(in srgb, var(--on-card) 35%, var(--card));
+}
+
+.project .screen {
+  --lean: -9deg;
+  /* Runs past the margin, as if the sheet kept going. */
+  margin-right: calc(var(--gutter) * -0.35);
+}
+
+/* ---------------------------------------------------------------------------------- skills */
+
 .skills {
+  --card: #561d46;
+  position: relative;
+  z-index: 1;
+  background: var(--card);
+  color: #fff3ec;
+  transition: background-color 700ms ease;
+}
+
+[data-theme='dark'] .skills {
+  --card: #1d123e;
+}
+
+.skills > .wrap {
   display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-  gap: 2rem clamp(1.5rem, 4vw, 4.5rem);
-  padding-block: clamp(4.5rem, 12vh, 8rem) clamp(5rem, 14vh, 10rem);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2.5rem clamp(2rem, 5vw, 6rem);
+  padding-block: clamp(3rem, 9vh, 6rem) clamp(9rem, 22vw, 18rem);
 }
 
 .skills dl {
   display: grid;
-  gap: 1.4rem;
+  gap: 1.9rem;
 }
 
 .skills dt {
+  color: #ffc3a8;
   font-weight: 700;
 }
 
 .skills dd {
-  font-size: 1.375rem;
-  line-height: 1.4;
-  color: var(--soft);
-  max-width: 34em;
+  font-family: var(--font-display), serif;
+  font-size: clamp(1.5rem, 1.2rem + 0.95vw, 2.125rem);
+  line-height: 1.22;
+  text-wrap: balance;
 }
 
 /* ---------------------------------------------------------------------------------- contact */
 
-.contact > svg {
-  width: 100%;
-  height: clamp(4rem, 11vw, 10rem);
-  fill: var(--ground);
-  margin-bottom: -1px;
+.contact {
+  --card: var(--ground);
+  position: relative;
+  z-index: 2;
 }
 
 .contact-ground {
@@ -766,14 +948,21 @@ button {
   }
 }
 
+/* Too short for a whole sheet to stand in, so they simply follow one another. */
+@media (max-height: 36rem), (max-width: 56.24rem) and (max-height: 44rem) {
+  .project {
+    position: relative;
+    top: 0;
+    margin-bottom: 6rem;
+  }
+}
+
 /* ------------------------------------------------------------------------------ small screens */
 
 @media (max-width: 56.24rem) {
   .work,
-  .lab-head,
-  .lab-body,
-  .projects li,
-  .skills {
+  .project-body,
+  .skills > .wrap {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -802,17 +991,35 @@ button {
     gap: 4rem;
   }
 
-  .pass {
-    order: -1;
-    margin-inline: calc(var(--gutter) * -1);
+  /* The land keeps the top of the screen, and the stops go by under it. */
+  .lab {
+    display: block;
   }
 
-  .pass canvas {
-    height: min(88vw, 34rem);
+  .lab-stage {
+    z-index: 1;
+    height: 46svh;
+    background: var(--lab);
+    box-shadow: 0 0.75rem 1rem -0.25rem var(--lab);
+    transition: background-color 700ms ease;
   }
 
-  .pass figcaption {
-    padding-inline: var(--gutter);
+  .lab-step,
+  .lab-intro {
+    min-height: 0;
+    padding-block: 2.5rem 5rem;
+  }
+
+  .lab-labels b {
+    font-size: 0.9375rem;
+  }
+
+  .project-body {
+    align-content: center;
+  }
+
+  .project .screen {
+    margin-right: 0;
   }
 
   .hero-words h1 {
@@ -822,6 +1029,10 @@ button {
 
   .flag {
     translate: -2.75rem calc(-100% - 0.4rem);
+  }
+
+  .sun span {
+    display: none;
   }
 
   .sun {

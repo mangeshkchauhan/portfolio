@@ -1,21 +1,23 @@
 import { Career } from '@/components/career'
-import { Contact, Hero, Lab, Projects, Skills } from '@/components/sections'
-import { getTraining } from '@/lib/training'
+import { Lab } from '@/components/lab'
+import { Projects } from '@/components/projects'
+import { Contact, Hero, Skills } from '@/components/sections'
 
-export default async function Home() {
-  const training = await getTraining()
-  // The last day of training is also the date on the career hill, so it grows without a rebuild.
-  const [year, month] = training.days[training.days.length - 1][0].split('-').map(Number)
+/** Once a day, so the career hill gets its next sheet when a month begins. */
+export const revalidate = 86400
+
+export default function Home() {
+  const now = new Date()
   return (
     <>
       <main id="top">
-        <Hero training={training} />
-        <Career until={[year, month]} />
+        <Hero />
+        <Career until={[now.getUTCFullYear(), now.getUTCMonth() + 1]} />
         <Lab />
         <Projects />
         <Skills />
       </main>
-      <Contact training={training} />
+      <Contact />
     </>
   )
 }

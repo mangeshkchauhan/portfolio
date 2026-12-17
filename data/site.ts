@@ -26,6 +26,7 @@ export const hero = {
   heading: 'I build software, then take it up a hill',
   lede: 'I’m Mangesh, a software engineer. I build web and mobile apps at StayNow, and I run my own lab, Milemarker Labs.',
   flag: { name: 'Milemarker Labs', note: 'The lab I run' },
+  hint: { sun: 'Pull the sun down', moon: 'Pull the moon down' },
 } as const
 
 export type Job = {
@@ -117,21 +118,26 @@ export const lab = {
       url: 'https://coach.milemarkerlabs.com',
       what: 'Reads your Strava history and tells you how fit you are, and what to do today.',
       how: 'The sync picks up where it left off when Strava’s rate limit stops it. The chat streams from a language model I host myself.',
-      link: { label: 'See my own training', href: 'https://coach.milemarkerlabs.com/mangesh' },
+      screen: 'coach',
+      size: [1280, 2436],
+      cap: '#ffc629',
     },
     {
       name: 'Expeditions',
       url: 'https://expeditions.milemarkerlabs.com',
       what: 'Compares what Indian trek operators really charge, with every departure date.',
-      how: 'Fourteen scrapers refresh prices daily. Routes are measured on real terrain and drawn in 3D.',
+      how: '483 treks from 10 operators. It adds back the tax, transport and permits an operator leaves out, and measures routes on real terrain.',
+      screen: 'expeditions',
+      size: [1280, 3840],
+      cap: '#ff7a45',
     },
   ],
-  built: 'Both are TypeScript throughout: React and Hono on Cloudflare Workers, with Postgres.',
+  built: 'Both products are TypeScript throughout: React and Hono on Cloudflare Workers, with Postgres.',
   pass: {
-    caption: 'Bali Pass, 4,950 m. I walked this route in September 2024, and Expeditions measured it.',
-    alt: 'A card model of the mountains around Bali Pass in Uttarakhand, with the walking route drawn over them and a flag on the pass',
-    photoAlt: 'Last light turning a rock and snow peak pink above a sea of cloud, seen from the Odari camp below Bali Pass',
-    photoCaption: 'The view from Odari camp, on the way up.',
+    name: 'Bali Pass, 4,950 m',
+    heading: 'This is Bali Pass',
+    caption: 'I walked it in September 2024, then measured the route for Expeditions. The model is cut from real elevation data.',
+    alt: 'A card model of the mountains around Bali Pass in Uttarakhand, with the walking route drawn over them, a milestone for each product and a flag on the pass',
   },
 } as const
 
@@ -142,16 +148,16 @@ export const projects = {
       name: 'SIAA',
       year: '2025',
       what: 'The website of a student-run medical education group in India: webinars, quizzes, a research community and membership.',
-      image: '/projects/siaa.webp',
-      size: [1200, 482],
+      screen: 'siaa',
+      size: [1280, 2827],
       url: 'https://siaaorg.in',
     },
     {
       name: 'Anurag Ray',
       year: '2025',
       what: 'A portfolio for a Web3 tokenomics architect.',
-      image: '/projects/anurag-ray.webp',
-      size: [1170, 735],
+      screen: 'anurag-ray',
+      size: [1280, 2667],
       url: 'https://anurag-portfolio-amber.vercel.app',
       source: 'https://github.com/mangeshkchauhan/anurag-portfolio',
       quote: 'The delivery was incredibly fast and the design is absolutely stunning. Highly professional and reliable developer.',
@@ -160,16 +166,16 @@ export const projects = {
       name: 'Tokenomy',
       year: '2025',
       what: 'A site for a consultancy that designs token economies for Web3 projects.',
-      image: '/projects/tokenomy-site.webp',
-      size: [1200, 675],
+      screen: 'tokenomy',
+      size: [1280, 3022],
       url: 'https://tokenomy-nu.vercel.app',
     },
     {
       name: 'smartGPT',
       year: '2023',
       what: 'Upload a PDF and ask it questions.',
-      image: '/projects/smartgpt.webp',
-      size: [594, 391],
+      screen: 'smartgpt',
+      size: [1280, 2133],
       url: 'https://smart-gpt-phi.vercel.app',
       source: 'https://github.com/mangeshkchauhan/smartGPT',
     },
@@ -177,7 +183,8 @@ export const projects = {
     name: string
     year: string
     what: string
-    image: string
+    /** The page itself, as public/screens/<screen>-720.webp and -1280.webp, and its size at 1280. */
+    screen: string
     size: readonly [number, number]
     url?: string
     source?: string

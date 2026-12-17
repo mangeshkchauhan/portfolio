@@ -15,17 +15,21 @@ import {
   MeshLambertMaterial,
   PointLight,
   Shape,
-  SphereGeometry,
   Vector3,
 } from 'three'
-import { CAMERA, clamp, DAWN, depth, FLAG_SHEET, flagDay, mix, NIGHT, ramp, ridges, SHEETS, sheetZ } from '../hills'
-import type { Day } from '../training'
+import { CAMERA, clamp, DAWN, depth, DUSK, FLAG_AT, FLAG_SHEET, heightOn, mix, NIGHT, ramp, ridges, SHEETS, sheetZ, skyAt } from '../hills'
 import { createStage, ease, type Theme } from './stage'
 
 export interface HillsScene {
   setTheme: (theme: Theme) => void
   /** Where the pointer is across the picture, 0 to 1, or null once it has left. */
   point: (x: number | null, y?: number) => void
+  /** Takes hold of whichever is up, the sun or the moon. */
+  grab: () => void
+  /** Puts it at this height in the picture, 0 to 1. Answers how far into the night that is. */
+  pull: (y: number) => number
+  /** Lets go. It then goes the rest of the way for the theme. */
+  release: () => void
   /** How far the hero has been scrolled away, 0 to 1. */
   scroll: (p: number) => void
   dispose: () => void
@@ -35,17 +39,15 @@ const THICK = 0.5
 
 export function createHills(
   canvas: HTMLCanvasElement,
-  days: readonly Day[],
-  { theme, still, onFrame }: { theme: Theme; still: boolean; onFrame: (at: { flag: [number, number]; sun: [number, number] }) => void },
+  { theme, still, onFrame }: { theme: Theme; still: boolean; onFrame: (at: { flag: [number, number]; sun: [number, number]; sky: string }) => void },
 ): HillsScene {
-  const lines = ridges(days)
+  const lines = ridges()
   let night = theme === 'dark' ? 1 : 0
   let nightTo = night
   let aim: { x: number; y: number } = { x: 0, y: 0 }
   const look = { x: 0, y: 0 }
   let scrolled = 0
-  let day: number | null = null
-  const last = days.length - 1
+  let held: 'sun' | 'moon' | null = null
   const v = new Vector3()
   let painted = -1
 
@@ -53,19 +55,14 @@ export function createHills(
   const group = new Group()
 
   const halfWidth = (z: number) => Math.tan((CAMERA.fov * Math.PI) / 360) * Math.hypot(CAMERA.z - z, CAMERA.y - CAMERA.lookY) * stage.camera.aspect
-  const heightAt = (sheet: number, at: number) => {
-    const line = lines[sheet]
-    const i = clamp(at, 0, 1) * (line.length - 3) + 1
-    const k = Math.min(line.length - 2, Math.floor(i))
-    return mix(line[k][1], line[k + 1][1], i - k)
-  }
+  const heightAt = (sheet: number, at: number) => heightOn(lines[sheet], at)
   const xAt = (sheet: number, at: number) => (at - 0.5) * 2 * sheets[sheet].half
 
   const stage = createStage(canvas, {
     fov: CAMERA.fov,
     frame: (dt) => {
       const speed = still ? 1e6 : 3.2
-      night = ease(night, nightTo, still ? 1e6 : 2.4, dt)
+      if (!held) night = ease(night, nightTo, still ? 1e6 : 2.2, dt)
       look.x = ease(look.x, aim.x, speed, dt)
       look.y = ease(look.y, aim.y, speed, dt)
       paint()
@@ -76,8 +73,8 @@ export function createHills(
       sun.quaternion.copy(camera.quaternion)
       moon.quaternion.copy(camera.quaternion)
       const to = (p: Vector3): [number, number] => (p.project(camera), [(p.x + 1) / 2, (1 - p.y) / 2])
-      onFrame({ flag: to(v.copy(flag.position).setY(flag.position.y + 1.75)), sun: to(new Vector3().copy(night > 0.5 ? moon.position : sun.position)) })
-      return night !== nightTo || look.x !== aim.x || look.y !== aim.y
+      onFrame({ flag: to(v.copy(flag.position).setY(flag.position.y + 1.75)), sun: to(new Vector3().copy((held ? held === 'moon' : night > 0.5) ? moon.position : sun.position)), sky: skyAt(night) })
+      return (!held && night !== nightTo) || look.x !== aim.x || look.y !== aim.y
     },
     resize: () => layout(),
   })
@@ -109,7 +106,7 @@ export function createHills(
   for (const [sheet, count, size] of [[8, 13, 0.42], [10, 15, 0.46], [12, 11, 0.5]] as const) {
     for (let i = 0; i < count; i++) {
       const at = (i + 0.2 + random() * 0.6) / count
-      // Stand in loose groups, and leave the near corner free for the caption.
+      // Stand in loose groups, and leave gaps between them.
       if (Math.sin(at * 17 + sheet) < -0.15) continue
       pineSpots.push({ sheet, at, s: size * mix(0.7, 1.35, random()) })
     }
@@ -120,7 +117,7 @@ export function createHills(
   group.add(pines)
 
   // ------------------------------------------------------------------ the flag, the tent, the sky
-  const flagAt = flagDay(days) / last
+  const flagAt = FLAG_AT
   const flag = new Group()
   const poleMaterial = new MeshLambertMaterial({ color: '#34122f' })
   const pole = new Mesh(new CylinderGeometry(0.035, 0.035, 1.75, 8), poleMaterial)
@@ -164,12 +161,6 @@ export function createHills(
   const moon = new Mesh(new CircleGeometry(1.15, 64), moonMaterial)
   scene.add(sun, moon)
 
-  // ------------------------------------------------------------------ one day, marked on every sheet
-  const beads = new InstancedMesh(new SphereGeometry(0.085, 16, 12), new MeshBasicMaterial({ color: '#fff3ea' }), SHEETS)
-  beads.visible = false
-  beads.frustumCulled = false
-  group.add(beads)
-
   // ------------------------------------------------------------------ light
   const ambient = new AmbientLight('#ffffff', 2.1)
   const key = new DirectionalLight('#fff2e4', 1.5)
@@ -210,48 +201,49 @@ export function createHills(
     flag.scale.setScalar(mix(0.8, 1, small))
     tent.scale.setScalar(0.92 * mix(0.55, 1, small))
     tent.position.set(xAt(11, tentAt), heightAt(11, tentAt) - 0.04, sheetZ(11) - THICK + 0.04)
-    placeBeads()
     painted = -1
   }
 
-  function placeBeads() {
-    beads.visible = day !== null
-    if (day === null) return
-    const m = new Matrix4()
-    for (let s = 0; s < SHEETS; s++) {
-      const at = day / last
-      const k = mix(1.5, 0.9, depth(s))
-      m.makeScale(k, k, k).setPosition(xAt(s, at), heightAt(s, at) + 0.06, sheetZ(s) - THICK / 2)
-      beads.setMatrixAt(s, m)
-    }
-    beads.instanceMatrix.needsUpdate = true
+  /** How high the sun and the moon stand, and where both are out of sight behind the hills. */
+  const DOWN = -2.2
+  const high = () => {
+    // On a phone there is no room beside the flag, so they stay low, behind the last ridge.
+    const wide = clamp((stage.camera.aspect - 0.75) / 0.6)
+    return { x: halfWidth(-20) * mix(0.74, 0.82, wide), sun: mix(3.9, 7.7, wide), moon: mix(4.6, 7.4, wide) }
   }
 
-  const [a, b] = [new Color(), new Color()]
+  const [a, b, c] = [new Color(), new Color(), new Color()]
   function paint() {
     if (painted === night) return
     painted = night
     sheets.forEach(({ material }, s) => {
-      material.color.set(ramp(DAWN, depth(s))).lerp(b.set(ramp(NIGHT, depth(s))), night)
+      const t = depth(s)
+      c.set(ramp(DUSK, t))
+      if (night < 0.5) material.color.set(ramp(DAWN, t)).lerp(c, clamp(night / 0.36))
+      else material.color.copy(c).lerp(b.set(ramp(NIGHT, t)), night * 2 - 1)
     })
     pineMaterial.color.set('#4a1a3d').lerp(b.set('#1c0f33'), night)
     ambient.intensity = mix(2.45, 1.9, night)
     ambient.color.set('#ffffff').lerp(b.set('#cfd0ff'), night)
     key.intensity = mix(1.15, 1.1, night)
-    key.color.set('#fff2e4').lerp(a.set('#aebcff'), night)
+    // The light goes down with the sun, so the shadows reach across the hills, then comes up as the moon's.
+    const dusk = 1 - Math.abs(night * 2 - 1)
+    key.position.set(mix(13, 19, dusk), mix(17, 6.5, dusk), mix(17, 11, dusk))
+    if (night < 0.5) key.color.set('#fff2e4').lerp(a.set('#ff9a6b'), night * 2)
+    else key.color.set('#ff9a6b').lerp(a.set('#aebcff'), night * 2 - 1)
     tentMaterial.color.set('#ffb069').lerp(b.set('#b4551f'), night)
     tentMaterial.emissive.set('#ff8a35')
-    tentMaterial.emissiveIntensity = night * 0.3
-    doorMaterial.color.set('#34122f').lerp(b.set('#ffe3b0'), night)
-    glow.intensity = night * 9
+    const lamp = clamp((night - 0.2) / 0.5)
+    tentMaterial.emissiveIntensity = lamp * 0.3
+    doorMaterial.color.set('#34122f').lerp(b.set('#ffe3b0'), lamp)
+    glow.intensity = lamp * 9
     poleMaterial.color.set('#34122f').lerp(b.set('#d9c6dd'), night)
-    // The sun goes down as the moon comes up.
-    // On a phone there is no room beside the flag, so it stays low, behind the last ridge.
-    const wide = clamp((stage.camera.aspect - 0.75) / 0.6)
-    const x = halfWidth(-20) * mix(0.74, 0.82, wide)
+    // First the sun goes down, then the moon comes up in its place.
+    const top = high()
     const small = clamp(stage.camera.aspect / 1.3, 0.55, 1)
-    sun.position.set(x, mix(mix(3.9, 8.6, wide), -6, night * night), -20)
-    moon.position.set(x, mix(-4, mix(4.6, 7.7, wide), 1 - (1 - night) ** 2), -20)
+    sun.position.set(top.x, mix(top.sun, DOWN, clamp(night * 2)), -20)
+    moon.position.set(top.x, mix(top.moon, DOWN, clamp(2 - night * 2)), -20)
+    sunMaterial.color.set('#ff8f5e').lerp(b.set('#ff5a36'), clamp(night * 3))
     sun.scale.setScalar(small)
     moon.scale.setScalar(small)
   }
@@ -263,11 +255,22 @@ export function createHills(
     },
     point: (x, y = 0.5) => {
       aim = x === null || still ? { x: 0, y: 0 } : { x: (x - 0.5) * 2, y: (0.5 - y) * 2 }
-      const next = x === null ? null : Math.round(clamp(x) * last)
-      if (next !== day) {
-        day = next
-        placeBeads()
-      }
+      stage.wake()
+    },
+    grab: () => {
+      held = night > 0.5 ? 'moon' : 'sun'
+    },
+    pull: (y) => {
+      const { camera } = stage
+      v.set(0, 1 - y * 2, 0.5).unproject(camera).sub(camera.position)
+      const at = camera.position.y + (v.y / v.z) * (-20 - camera.position.z)
+      const top = high()
+      night = held === 'moon' ? 1 - clamp((top.moon - at) / (top.moon - DOWN)) / 2 : clamp((top.sun - at) / (top.sun - DOWN)) / 2
+      stage.wake()
+      return night
+    },
+    release: () => {
+      held = null
       stage.wake()
     },
     scroll: (p) => {
