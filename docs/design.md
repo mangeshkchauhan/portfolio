@@ -14,7 +14,7 @@ If WebGL is missing, the opening keeps its flat SVG hills, which come with the p
 
 ## The projects
 
-Four cards, all in view together, each in a colour from that project's own site. A card leans towards the pointer and its pictures lift off it, while the others step back. Opening one grows the card itself into a page about the project, with its pictures travelling along (the View Transitions API, or a plain dialog where that's missing). The idea comes from Aceternity's Layout Grid, 3D Card Effect and Focus Cards, rebuilt here in plain CSS. The pictures hold still.
+Three cards, two above a wide one, each in a colour from that project's own site. A card leans towards the pointer and its pictures lift off it, while the others step back. Opening one grows the card itself into a page about the project, with its pictures travelling along (the View Transitions API, or a plain dialog where that's missing). The idea comes from Aceternity's Layout Grid, 3D Card Effect and Focus Cards, rebuilt here in plain CSS. The pictures hold still.
 
 ## Rules that hold it together
 

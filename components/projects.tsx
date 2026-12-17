@@ -20,7 +20,7 @@ function morph(change: () => void, done?: () => void) {
 }
 
 /**
- * Four cards, all in view together. One leans towards the pointer and its pictures lift off it
+ * Cards, all in view together. One leans towards the pointer and its pictures lift off it
  * while the rest step back. Opening it grows the card itself into the page about that project.
  */
 export function Projects() {

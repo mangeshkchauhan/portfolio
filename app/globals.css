@@ -868,6 +868,25 @@ article.lab-step h3::before {
   width: 68%;
 }
 
+/* A last card left alone in its row takes the whole width, with its picture beside the words. */
+@media (min-width: 900px) {
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    height: clamp(22rem, 31vw, 29rem);
+  }
+
+  .card:last-child:nth-child(odd) .card-words {
+    max-width: 34%;
+  }
+
+  .card:last-child:nth-child(odd) .shots[data-phone='false'] .shot-wide {
+    right: calc(clamp(1.25rem, 2.2vw, 2.25rem) + 4.5rem);
+    bottom: 8%;
+    width: auto;
+    height: 84%;
+  }
+}
+
 .project .shots[data-phone='false'] {
   padding-bottom: 0;
 }
