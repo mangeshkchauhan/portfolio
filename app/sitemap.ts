@@ -1,16 +1,6 @@
-import { MetadataRoute } from 'next';
-
-const baseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://example.com');
+import type { MetadataRoute } from 'next'
+import { site } from '@/data/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-  ];
+  return [{ url: site.url, lastModified: new Date(), changeFrequency: 'monthly', priority: 1 }]
 }

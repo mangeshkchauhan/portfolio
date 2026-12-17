@@ -1,26 +1,21 @@
-import Hero from '@/components/Hero';
-import { FloatingNav } from '@/components/ui/FloatingNav';
-import Grid from '@/components/Grid';
-import { navItems } from '@/data';
-import RecentProjects from '@/components/RecentProjects';
-import Clients from '@/components/Clients';
-import Experience from '@/components/Experience';
-import Approach from '@/components/Approach';
-import Footer from '@/components/Footer';
+import { Career } from '@/components/career'
+import { Contact, Hero, Lab, Projects, Skills } from '@/components/sections'
+import { getTraining } from '@/lib/training'
 
-export default function Home() {
+export default async function Home() {
+  const training = await getTraining()
+  // The last day of training is also the date on the career hill, so it grows without a rebuild.
+  const [year, month] = training.days[training.days.length - 1][0].split('-').map(Number)
   return (
-    <main id="main-content" className="relative bg-background flex justify-center items-center flex-col mx-auto sm:px-10 px-5 text-foreground overflow-clip font-sans">
-      <div className="max-w-7xl w-full">
-        <FloatingNav navItems={navItems} />
-        <Hero />
-        <Grid />
-        <RecentProjects />
-        <Clients />
-        <Experience />
-        <Approach />
-        <Footer />
-      </div>
-    </main>
-  );
+    <>
+      <main id="top">
+        <Hero training={training} />
+        <Career until={[year, month]} />
+        <Lab />
+        <Projects />
+        <Skills />
+      </main>
+      <Contact training={training} />
+    </>
+  )
 }

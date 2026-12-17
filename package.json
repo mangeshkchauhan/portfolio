@@ -1,39 +1,29 @@
 {
-  "name": "latest-portfolio",
+  "name": "portfolio",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint app components data lib --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@react-three/drei": "^9.107.1",
-    "@react-three/fiber": "^8.16.8",
-    "clsx": "^2.1.1",
-    "framer-motion": "^11.18.2",
-    "mini-svg-data-uri": "^1.4.4",
     "next": "^16.1.6",
-    "next-themes": "^0.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-icons": "^5.5.0",
-    "react-lottie": "^1.2.10",
-    "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7",
-    "three": "^0.165.0",
-    "three-stdlib": "^2.35.6"
+    "three": "^0.165.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.2",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
-    "@types/react-lottie": "^1.2.10",
+    "@types/three": "0.165.0",
+    "d3-contour": "4.0.2",
     "eslint": "^8.57.1",
     "eslint-config-next": "14.2.4",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.17",
+    "sharp": "0.33.5",
     "typescript": "^5.8.3"
   }
 }

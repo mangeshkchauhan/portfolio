@@ -1,115 +1,52 @@
-import type { Metadata, Viewport } from 'next';
-import './globals.css';
-import { ThemeProvider } from './provider';
-import { bodyFont, displayFont, monoFont } from './fonts';
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
+import type { Metadata, Viewport } from 'next'
+import { site } from '@/data/site'
+import { themeScript } from '@/lib/theme-script'
+import { display, sans } from './fonts'
+import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
-  title: {
-    default: 'Mangesh Kumar Chauhan | React, React Native, Next.js, UI/UX Expert',
-    template: '%s | Mangesh Kumar Chauhan',
-  },
-  description:
-    'Discover the portfolio of Mangesh Kumar Chauhan, an expert Frontend Developer specializing in React, React Native, Next.js, and TypeScript. Explore innovative UI/UX designs and responsive applications. View projects and get in touch.',
-  keywords: [
-    'Mangesh Kumar Chauhan',
-    'Mangesh',
-    'Mangesh Kumar',
-    'Frontend Developer',
-    'React',
-    'React Native',
-    'Next.js',
-    'TypeScript',
-    'UI/UX',
-    'portfolio',
-    'web developer',
-  ],
-  authors: [{ name: 'Mangesh Kumar Chauhan', url: 'https://github.com/mangeshkchauhan' }],
-  creator: 'Mangesh Kumar',
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: siteUrl,
-    siteName: 'Mangesh Kumar Chauhan - Portfolio',
-    title: 'Mangesh Kumar Chauhan | React, React Native, Next.js, UI/UX Expert',
-    description:
-      'Frontend Developer specializing in React, React Native, Next.js, and TypeScript. Explore projects and get in touch.',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Mangesh Kumar Chauhan | React, React Native, Next.js, UI/UX Expert',
-    description: 'Frontend Developer portfolio - React, Next.js, TypeScript, React Native.',
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true },
-  },
-  alternates: { canonical: siteUrl },
-  category: 'portfolio',
-};
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
+  authors: [{ name: site.name, url: site.url }],
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', url: '/', siteName: site.name, title: site.title, description: site.description },
+  twitter: { card: 'summary_large_image', title: site.title, description: site.description },
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+    { media: '(prefers-color-scheme: light)', color: '#ffd2bd' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b1440' },
   ],
-};
+}
 
-const personJsonLd = {
+const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Mangesh Kumar Chauhan',
-  url: siteUrl ?? 'https://github.com/mangeshkchauhan',
-  image: siteUrl ? `${siteUrl}/og-image.png` : undefined,
-  jobTitle: 'Frontend Developer',
-  description:
-    'Expert Frontend Developer specializing in React, React Native, Next.js, and TypeScript. Building polished web and mobile experiences.',
-  sameAs: [
-    'https://github.com/mangeshkchauhan',
-    'https://twitter.com/mangeshkchauhan',
-    'https://www.linkedin.com/in/mangeshkchauhan/',
-  ],
-  knowsAbout: ['React', 'React Native', 'Next.js', 'TypeScript', 'UI/UX'],
-};
+  name: 'Mangesh Kumar',
+  alternateName: 'Mangesh Kumar Chauhan',
+  url: site.url,
+  jobTitle: 'Senior Frontend Engineer',
+  worksFor: { '@type': 'Organization', name: 'StayNow' },
+  affiliation: { '@type': 'Organization', name: 'Milemarker Labs', url: 'https://milemarkerlabs.com' },
+  description: site.description,
+  sameAs: site.links.map((l) => l.href),
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-        />
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white"
-        >
-          Skip to main content
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+        <a href="#work" className="skip">
+          Skip to content
         </a>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+        {children}
       </body>
     </html>
-  );
+  )
 }
