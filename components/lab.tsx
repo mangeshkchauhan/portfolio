@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { lab } from '@/data/site'
 import { prefersStill, whenNear } from '@/lib/motion'
 import type { PassScene, Terrain } from '@/lib/scenes/pass'
-import { Screen } from './screen'
+import { Shots } from './screen'
 
 /** The lab's two peaks and star. */
 function Mark() {
@@ -45,7 +45,6 @@ export function Lab() {
       let at = 0
       for (let i = 0; i < centres.length - 1; i++) if (centres[i] <= 0) at = i + Math.min(1, -centres[i] / (centres[i + 1] - centres[i]))
       scene.current?.walk(at)
-      if (!still) stops.forEach((el, i) => el.style.setProperty('--pan', Math.min(1, Math.max(0, (at - i + 0.04) / 0.7)).toFixed(3)))
     }
     const onScroll = () => {
       raf ||= requestAnimationFrame(look)
@@ -115,7 +114,7 @@ export function Lab() {
             <div>
               <h3>{p.name}</h3>
               <p className="lede">{p.what}</p>
-              <Screen src={p.screen} size={p.size} url={p.url} />
+              <Shots name={p.screen} />
               <p>{p.how}</p>
               <a href={p.url} className="btn">
                 Open {p.name}

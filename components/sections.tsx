@@ -1,7 +1,7 @@
 import { contact, hero, nav, site, skills } from '@/data/site'
 import { CopyEmail } from './copy-email'
 import { HeroHills } from './hero-hills'
-import { Ridge } from './projects'
+import { Ridge } from './ridge'
 import { ThemeSwitch } from './theme-switch'
 
 export function Hero() {
@@ -31,6 +31,9 @@ export function Hero() {
 export function Skills() {
   return (
     <section className="skills" aria-labelledby="skills-heading">
+      {/* The range the page goes down into, from here to the end. */}
+      <Ridge sheet={2} className="ridge-far" />
+      <Ridge sheet={5} className="ridge-mid" />
       <Ridge sheet={10} />
       <div className="wrap">
       <h2 id="skills-heading">{skills.heading}</h2>

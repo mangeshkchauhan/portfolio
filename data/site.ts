@@ -119,7 +119,6 @@ export const lab = {
       what: 'Reads your Strava history and tells you how fit you are, and what to do today.',
       how: 'The sync picks up where it left off when Strava’s rate limit stops it. The chat streams from a language model I host myself.',
       screen: 'coach',
-      size: [1280, 2436],
       cap: '#ffc629',
     },
     {
@@ -128,7 +127,6 @@ export const lab = {
       what: 'Compares what Indian trek operators really charge, with every departure date.',
       how: '483 treks from 10 operators. It adds back the tax, transport and permits an operator leaves out, and measures routes on real terrain.',
       screen: 'expeditions',
-      size: [1280, 3840],
       cap: '#ff7a45',
     },
   ],
@@ -146,49 +144,74 @@ export const projects = {
   items: [
     {
       name: 'SIAA',
+      line: 'Membership and events for medical students',
       year: '2025',
-      what: 'The website of a student-run medical education group in India: webinars, quizzes, a research community and membership.',
+      what: 'The home of a student-run medical education group in India, where members join, pay and find events.',
+      points: ['Students sign up and pay the membership fee online.', 'An events calendar, with an admin side where the team adds and edits events.'],
+      stack: 'Next.js, Supabase, Razorpay and Radix',
       screen: 'siaa',
-      size: [1280, 2827],
       url: 'https://siaaorg.in',
+      card: '#e0b74f',
+      ink: '#1d1503',
     },
     {
       name: 'Anurag Ray',
+      line: 'A portfolio for a Web3 tokenomics architect',
       year: '2025',
       what: 'A portfolio for a Web3 tokenomics architect.',
+      points: ['A career timeline, a working process and a world map of projects, under a night sky.', 'Set up so new roles and quotes are added in plain data files.'],
+      stack: 'Next.js, Framer Motion, Radix and Tailwind',
       screen: 'anurag-ray',
-      size: [1280, 2667],
       url: 'https://anurag-portfolio-amber.vercel.app',
       source: 'https://github.com/mangeshkchauhan/anurag-portfolio',
       quote: 'The delivery was incredibly fast and the design is absolutely stunning. Highly professional and reliable developer.',
-    },
-    {
-      name: 'Tokenomy',
-      year: '2025',
-      what: 'A site for a consultancy that designs token economies for Web3 projects.',
-      screen: 'tokenomy',
-      size: [1280, 3022],
-      url: 'https://tokenomy-nu.vercel.app',
+      card: '#3a1f9c',
+      ink: '#ffffff',
     },
     {
       name: 'smartGPT',
+      line: 'A landing page for a chat with your PDFs',
       year: '2023',
-      what: 'Upload a PDF and ask it questions.',
+      what: 'The landing page and sign-in for a tool to ask your PDFs questions.',
+      points: ['Sign-in runs through Kinde. The chat behind it was never finished.'],
+      stack: 'Next.js, Kinde and Tailwind',
       screen: 'smartgpt',
-      size: [1280, 2133],
       url: 'https://smart-gpt-phi.vercel.app',
       source: 'https://github.com/mangeshkchauhan/smartGPT',
+      card: '#a9c8ff',
+      ink: '#0c1f4a',
+    },
+    {
+      name: 'Tokenomy',
+      line: 'A consultancy that designs token economies',
+      year: '2025',
+      what: 'The site of a consultancy that designs token economies for Web3 projects.',
+      points: ['I built the first version in 2025. It has been relaunched with a new look since.'],
+      stack: 'Next.js, Motion and Tailwind',
+      screen: 'tokenomy',
+      // Its own headline is cut off on a phone.
+      phone: false,
+      url: 'https://tokenomy-nu.vercel.app',
+      card: '#c8bdf0',
+      ink: '#221a45',
     },
   ] as readonly {
     name: string
+    /** A few words for the card. The rest is for when it's open. */
+    line: string
     year: string
     what: string
-    /** The page itself, as public/screens/<screen>-720.webp and -1280.webp, and its size at 1280. */
+    points: readonly string[]
+    stack: string
+    /** Its pictures: public/screens/<screen>-wide-720, -wide-1440 and -phone. */
     screen: string
-    size: readonly [number, number]
-    url?: string
+    phone?: boolean
+    url: string
     source?: string
     quote?: string
+    /** The card's colour, from the project's own site, and the ink on it. */
+    card: string
+    ink: string
   }[],
 } as const
 

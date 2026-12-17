@@ -660,54 +660,57 @@ article.lab-step h3::before {
   --btn-under: #0f1f73;
 }
 
-.lab .screen {
-  margin-top: 1.5rem;
-  --edge: #0f1f73;
-  --lean: 7deg;
-}
+/* -------------------------------------------------------------------- pages, standing on card */
 
-/* ---------------------------------------------------------------------------- pages on card */
-
-.screen {
-  perspective: 1400px;
-}
-
-.screen-face {
+.shots {
   position: relative;
-  display: block;
-  aspect-ratio: 16 / 10;
-  container-type: size;
-  overflow: clip;
-  overflow-clip-margin: 0px;
-  background: var(--edge);
-  border-radius: 4px;
-  transform: rotateY(calc(var(--lean, 0deg) + var(--px, 0) * 12deg)) rotateX(calc(var(--py, 0) * -9deg));
-  /* Cut through a thick sheet, then the shadow it throws. */
+}
+
+.shot {
+  overflow: hidden;
+  background: #fff;
+  border-radius: 6px;
   box-shadow:
-    1px 1px 0 var(--edge),
-    2px 2px 0 var(--edge),
-    3px 3px 0 var(--edge),
-    4px 4px 0 var(--edge),
-    5px 5px 0 var(--edge),
-    6px 6px 0 var(--edge),
-    7px 7px 0 var(--edge),
-    8px 8px 0 var(--edge),
-    1.5rem 2rem 3rem rgb(20 5 25 / 0.28);
-  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    0 0 0 1px rgb(20 5 25 / 0.12),
+    0 1.25rem 2.5rem -0.5rem rgb(20 5 25 / 0.45);
 }
 
-.screen:hover {
-  --lean: 0deg;
-}
-
-.screen img {
+.shot img {
   width: 100%;
-  height: auto;
-  transform: translateY(calc(var(--pan, 0) * (100cqh - 100%)));
-  will-change: transform;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 
-/* -------------------------------------------------------------------------------- projects */
+.shot-wide {
+  aspect-ratio: 16 / 10;
+}
+
+.shot-phone {
+  position: absolute;
+  aspect-ratio: 9 / 18;
+  border: 4px solid #17101c;
+  border-radius: 1.1rem;
+  background: #17101c;
+}
+
+.shot-phone img {
+  border-radius: 0.8rem;
+}
+
+.lab .shots {
+  margin-block: 1.5rem 2rem;
+}
+
+.lab .shot-wide {
+  width: 92%;
+}
+
+.lab .shot-phone {
+  right: 0;
+  bottom: -1.25rem;
+  width: 23%;
+}
 
 .ridge {
   position: absolute;
@@ -720,91 +723,254 @@ article.lab-step h3::before {
   clip-path: inset(-2rem 0 0);
 }
 
-.projects h2 {
+/* -------------------------------------------------------------------------------- projects */
+
+.projects {
   padding-top: clamp(4.5rem, 12vh, 8rem);
-  padding-bottom: clamp(5rem, 13vw, 14rem);
+  padding-bottom: clamp(9rem, 19vw, 18rem);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.75rem);
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+/* Nothing here may clip or filter while the card leans, or its layers fall flat. */
+.card {
+  position: relative;
+  grid-column: span 7;
+  height: clamp(27rem, 36vw, 34rem);
+  color: var(--on-card);
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(calc(var(--py, 0) * -9deg)) rotateY(calc(var(--px, 0) * 11deg));
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale 350ms ease,
+    opacity 350ms ease;
+}
+
+.card:nth-child(4n + 2),
+.card:nth-child(4n + 3) {
+  grid-column: span 5;
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  padding: clamp(1.25rem, 2.2vw, 2.25rem);
+  background: var(--card);
+  border-radius: 8px;
+  /* The thickness of the card. */
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--card) 62%, #150a28),
+    0 1.5rem 2.5rem -0.75rem rgb(52 18 47 / 0.35);
+}
+
+.card-words {
+  position: relative;
+  max-width: calc(100% - 4rem);
+}
+
+.card h3 {
+  font-size: clamp(2.25rem, 1.2rem + 2.5vw, 3.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.card h3 button {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+.card-words p {
+  margin-top: 0.5rem;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  line-height: 1.35;
+  max-width: 22em;
+}
+
+.card-plus {
+  position: absolute;
+  top: clamp(1.25rem, 2.2vw, 2.25rem);
+  right: clamp(1.25rem, 2.2vw, 2.25rem);
+  width: 2.75rem;
+  padding: 0.7rem;
+  border-radius: 50%;
+  background: var(--on-card);
+  stroke: var(--card);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: rotate 350ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* The whole card opens it, including the pictures, which stand in front of the face. */
+.card h3 button::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: calc(clamp(1.25rem, 2.2vw, 2.25rem) * -1);
+  right: calc(clamp(1.25rem, 2.2vw, 2.25rem) * -1 - 4rem);
+}
+
+.card h3 button:focus-visible {
+  outline-offset: 6px;
+}
+
+.card .shots {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.card .shot {
+  position: absolute;
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.card .shot-wide {
+  right: 5%;
+  bottom: 7%;
+  width: 70%;
+  transform: translateZ(1px) rotate(-1.5deg);
+}
+
+.card .shot-phone {
+  left: 6%;
+  bottom: -4%;
+  width: 22%;
+  transform: translateZ(2px) rotate(3deg);
+}
+
+.card:nth-child(4n + 2) .shot-wide,
+.card:nth-child(4n + 3) .shot-wide {
+  right: -2.5%;
+  bottom: 9%;
+  width: 82%;
+  transform: translateZ(1px) rotate(1.5deg);
+}
+
+.card:nth-child(4n + 2) .shot-phone,
+.card:nth-child(4n + 3) .shot-phone {
+  left: 7%;
+  width: 30%;
+  transform: translateZ(2px) rotate(-3deg);
+}
+
+/* On its own, without a phone. */
+.card .shots[data-phone='false'] .shot-wide {
+  right: 6%;
+  bottom: 5%;
+  width: 68%;
+}
+
+.project .shots[data-phone='false'] {
+  padding-bottom: 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .card-plus,
+  .card:focus-within .card-plus {
+    rotate: 90deg;
+  }
+
+  .card:hover .shot-wide,
+  .card:focus-within .shot-wide {
+    transform: translateZ(45px) translateY(-2%) rotate(0deg) !important;
+  }
+
+  .card:hover .shot-phone,
+  .card:focus-within .shot-phone {
+    transform: translateZ(95px) translateY(-5%) rotate(0deg) !important;
+  }
+
+  .card:hover {
+    z-index: 1;
+  }
+
+  /* The others step back. */
+  .cards:has(.card:hover) .card:not(:hover) {
+    scale: 0.97;
+    opacity: 0.55;
+  }
+}
+
+/* They stand up out of the page as they come into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .card {
+      animation: stand 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+@keyframes stand {
+  from {
+    translate: 0 5rem;
+    rotate: x 22deg;
+  }
+}
+
+/* ------------------------------------------------------------------------- one project, open */
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  /* Shows only where the scrollbar was. */
+  background: color-mix(in srgb, var(--page) 28%, #1a0820);
 }
 
 .project {
-  --card: #f6ab8f;
-  --on-card: #34122f;
-  --edge: #34122f;
-  /* Each stops a little lower than the last, so the ridges behind it still show. */
-  --stop: calc(clamp(2rem, 5.5vw, 6rem) + var(--i) * clamp(0.75rem, 1.9vw, 2.25rem));
-  position: sticky;
-  top: var(--stop);
-  min-height: calc(100svh - var(--stop));
-  margin-bottom: 55svh;
-  display: grid;
-  align-items: center;
+  width: min(84rem, 100vw - 2 * clamp(0.75rem, 3vw, 3rem));
+  max-height: calc(100dvh - 2 * clamp(0.75rem, 3vw, 3rem));
+  margin: auto;
+  border: 0;
+  border-radius: 8px;
   background: var(--card);
   color: var(--on-card);
-  transition:
-    background-color 700ms ease,
-    color 700ms ease;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
-.project:last-child {
-  margin-bottom: 0;
-  min-height: calc(100svh - var(--stop) + 30svh);
-  align-items: start;
-}
-
-.project-1 {
-  --card: #e9806f;
-}
-
-.project-2 {
-  --card: #b3415f;
-  --on-card: #fff3ec;
-}
-
-.project-3 {
-  --card: #80294f;
-  --on-card: #fff3ec;
-}
-
-[data-theme='dark'] .project {
-  --card: #4b4690;
-  --on-card: #fbeee6;
-  --edge: #0d0620;
-}
-
-[data-theme='dark'] .project-1 {
-  --card: #3d3480;
-}
-
-[data-theme='dark'] .project-2 {
-  --card: #31256a;
-}
-
-[data-theme='dark'] .project-3 {
-  --card: #271a52;
+.project::backdrop {
+  background: rgb(26 8 32 / 0.72);
 }
 
 .project-body {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(2rem, 5vw, 6rem);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: clamp(2rem, 4vw, 4.5rem);
   align-items: center;
-  padding-block: clamp(1rem, 3svh, 2.5rem) clamp(2rem, 6svh, 4rem);
+  padding: clamp(1.5rem, 4vw, 4rem);
+  padding-top: clamp(4.5rem, 5vw, 5rem);
 }
 
-.project h3 {
-  font-size: clamp(3rem, min(1rem + 5.4vw, 14svh), 7rem);
-  line-height: 0.92;
-  letter-spacing: -0.025em;
+.project h2 {
+  font-size: clamp(2.75rem, 1.5rem + 4vw, 5.5rem);
+  line-height: 0.95;
 }
 
 .project .lede {
-  margin-top: 1.1rem;
-  max-width: 24em;
+  margin-top: 1rem;
+}
+
+.project-words ul {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
 }
 
 .project blockquote {
-  margin-top: 1.4rem;
+  margin-top: 1.5rem;
   font-family: var(--font-display), serif;
-  font-size: clamp(1.1875rem, 1.1rem + 0.3vw, 1.375rem);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   line-height: 1.35;
 }
 
@@ -812,20 +978,22 @@ article.lab-step h3::before {
   font: 400 1.0625rem/1.6 var(--font-sans), sans-serif;
 }
 
+.project-stack {
+  margin-top: 1.5rem;
+  font-size: 1.0625rem;
+  font-variant-numeric: lining-nums;
+}
+
 .project-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem 1.5rem;
-  margin-top: 1.75rem;
+  gap: 1rem 1.5rem;
+  margin-top: 1.5rem;
 }
 
 .project-links .link {
   font-weight: 700;
-}
-
-.project-links span {
-  font-variant-numeric: lining-nums;
 }
 
 .project .btn {
@@ -834,10 +1002,63 @@ article.lab-step h3::before {
   --btn-under: color-mix(in srgb, var(--on-card) 35%, var(--card));
 }
 
-.project .screen {
-  --lean: -9deg;
-  /* Runs past the margin, as if the sheet kept going. */
-  margin-right: calc(var(--gutter) * -0.35);
+.project .shots {
+  padding-bottom: 9%;
+}
+
+.project .shot-wide {
+  width: 96%;
+  margin-left: auto;
+}
+
+.project .shot-phone {
+  left: 0;
+  bottom: 0;
+  width: 24%;
+}
+
+.project-close {
+  --in: clamp(0.9rem, 1.6vw, 1.5rem);
+  position: sticky;
+  z-index: 3;
+  top: var(--in);
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: var(--in) var(--in) calc(-2.75rem - var(--in)) auto;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--on-card);
+}
+
+.project-close svg {
+  stroke: var(--card);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+}
+
+/* The card grows into the page, and its pictures travel with it. */
+::view-transition-group(project),
+::view-transition-group(project-wide),
+::view-transition-group(project-phone) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.25, 0.9, 0.25, 1);
+}
+
+::view-transition-old(project),
+::view-transition-new(project) {
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+::view-transition-group(project-wide) {
+  z-index: 1;
+}
+
+::view-transition-group(project-phone) {
+  z-index: 2;
 }
 
 /* ---------------------------------------------------------------------------------- skills */
@@ -853,6 +1074,29 @@ article.lab-step h3::before {
 
 [data-theme='dark'] .skills {
   --card: #1d123e;
+}
+
+/* Two more ridges stand behind it, so the cards end at the edge of a range. */
+.skills .ridge-far,
+.skills .ridge-mid {
+  --card: #e9806f;
+  --rise: clamp(2rem, 5vw, 5rem);
+  bottom: calc(100% + var(--rise) - 1px);
+  overflow: visible;
+  clip-path: inset(-2rem 0 calc(3px - var(--rise)));
+}
+
+.skills .ridge-mid {
+  --card: #b3415f;
+  --rise: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+[data-theme='dark'] .skills .ridge-far {
+  --card: #43398a;
+}
+
+[data-theme='dark'] .skills .ridge-mid {
+  --card: #31256a;
 }
 
 .skills > .wrap {
@@ -948,15 +1192,6 @@ article.lab-step h3::before {
   }
 }
 
-/* Too short for a whole sheet to stand in, so they simply follow one another. */
-@media (max-height: 36rem), (max-width: 56.24rem) and (max-height: 44rem) {
-  .project {
-    position: relative;
-    top: 0;
-    margin-bottom: 6rem;
-  }
-}
-
 /* ------------------------------------------------------------------------------ small screens */
 
 @media (max-width: 56.24rem) {
@@ -1014,12 +1249,19 @@ article.lab-step h3::before {
     font-size: 0.9375rem;
   }
 
-  .project-body {
-    align-content: center;
+  .card,
+  .card:nth-child(n) {
+    grid-column: 1 / -1;
+    height: clamp(25rem, 88vw, 38rem);
   }
 
-  .project .screen {
-    margin-right: 0;
+  .project-body {
+    align-items: start;
+  }
+
+  .project .shots {
+    grid-row: 1;
+    margin-top: 1rem;
   }
 
   .hero-words h1 {

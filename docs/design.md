@@ -1,6 +1,6 @@
 # Design
 
-The page is a landscape cut from card, and you walk down through it: hills at dawn, a hill of working months, a mountain pass, then the projects stacking up into hills again until the ground at the end.
+The page is a landscape cut from card, and you walk down through it: hills at dawn, a hill of working months, a mountain pass, then a table of project cards, and ridges again down to the ground at the end.
 
 ## The three models
 
@@ -14,7 +14,7 @@ If WebGL is missing, the opening keeps its flat SVG hills, which come with the p
 
 ## The projects
 
-Each project is a sheet whose top edge is one of the ridges from the opening. They stop one in front of the other, so the last one leaves a range of four. The pictures are the real pages, taller than their frames, and move as you scroll.
+Four cards, all in view together, each in a colour from that project's own site. A card leans towards the pointer and its pictures lift off it, while the others step back. Opening one grows the card itself into a page about the project, with its pictures travelling along (the View Transitions API, or a plain dialog where that's missing). The idea comes from Aceternity's Layout Grid, 3D Card Effect and Focus Cards, rebuilt here in plain CSS. The pictures hold still.
 
 ## Rules that hold it together
 
