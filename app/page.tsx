@@ -1,26 +1,23 @@
-import Hero from '@/components/Hero';
-import { FloatingNav } from '@/components/ui/FloatingNav';
-import Grid from '@/components/Grid';
-import { navItems } from '@/data';
-import RecentProjects from '@/components/RecentProjects';
-import Clients from '@/components/Clients';
-import Experience from '@/components/Experience';
-import Approach from '@/components/Approach';
-import Footer from '@/components/Footer';
+import { Career } from '@/components/career'
+import { Lab } from '@/components/lab'
+import { Projects } from '@/components/projects'
+import { Contact, Hero, Skills } from '@/components/sections'
+
+/** Once a day, so the career hill gets its next sheet when a month begins. */
+export const revalidate = 86400
 
 export default function Home() {
+  const now = new Date()
   return (
-    <main id="main-content" className="relative bg-background flex justify-center items-center flex-col mx-auto sm:px-10 px-5 text-foreground overflow-clip font-sans">
-      <div className="max-w-7xl w-full">
-        <FloatingNav navItems={navItems} />
+    <>
+      <main id="top">
         <Hero />
-        <Grid />
-        <RecentProjects />
-        <Clients />
-        <Experience />
-        <Approach />
-        <Footer />
-      </div>
-    </main>
-  );
+        <Career until={[now.getUTCFullYear(), now.getUTCMonth() + 1]} />
+        <Lab />
+        <Projects />
+        <Skills />
+      </main>
+      <Contact />
+    </>
+  )
 }
