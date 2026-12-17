@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "latest-portfolio",
+      "name": "portfolio",
       "dependencies": {
         "next": "^16.1.6",
         "react": "^18.3.1",

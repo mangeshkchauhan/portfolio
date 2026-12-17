@@ -160,8 +160,9 @@ export const projects = {
       name: 'Tokenomy',
       year: '2025',
       what: 'A site for a consultancy that designs token economies for Web3 projects.',
-      image: '/projects/tokenomy.webp',
-      size: [1200, 590],
+      image: '/projects/tokenomy-site.webp',
+      size: [1200, 675],
+      url: 'https://tokenomy-nu.vercel.app',
     },
     {
       name: 'smartGPT',
